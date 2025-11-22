@@ -11,7 +11,12 @@ export const useCartStore = create((set) => ({
       const res = await cartApi.getCart();
       set({ items: res.data, isLoading: false });
     } catch (error) {
-      set({ isLoading: false });
+      // Clear cart items on authentication error or other errors
+      if (error.response?.status === 401 || error.response?.status === 403) {
+        set({ items: [], isLoading: false });
+      } else {
+        set({ isLoading: false });
+      }
       console.error(error);
     }
   },
@@ -46,5 +51,9 @@ export const useCartStore = create((set) => ({
     } catch (error) {
       console.error(error);
     }
+  },
+
+  clearItems: () => {
+    set({ items: [] });
   },
 }));

@@ -6,6 +6,27 @@ export const useAuthStore = create((set) => ({
   token: localStorage.getItem("token") || null,
   isLoading: false,
 
+  initialize: async () => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      try {
+        // Try to fetch user data if token exists
+        const res = await authApi.getMe();
+        if (res.data?.user) {
+          set({ user: res.data.user, token });
+        } else {
+          // If token is invalid, clear it
+          localStorage.removeItem("token");
+          set({ user: null, token: null });
+        }
+      } catch (error) {
+        // Token is invalid or expired, clear it
+        localStorage.removeItem("token");
+        set({ user: null, token: null });
+      }
+    }
+  },
+
   register: async (data) => {
     set({ isLoading: true });
     try {
@@ -34,5 +55,9 @@ export const useAuthStore = create((set) => ({
   logout: () => {
     localStorage.removeItem("token");
     set({ user: null, token: null });
+    // Clear cart store when logging out
+    import("./cartStore").then(({ useCartStore }) => {
+      useCartStore.getState().clearItems();
+    });
   },
 }));

@@ -25,32 +25,64 @@ export default function Login() {
   };
 
   return (
-    <div className="flex justify-center items-center h-screen bg-gray-100">
-      <form onSubmit={handleSubmit} className="bg-white p-6 rounded shadow-lg w-80">
-        <h2 className="text-xl mb-4 font-bold text-center">Login</h2>
-        <input
-          className="border p-2 w-full mb-2"
-          placeholder="Email"
-          name="email"
-          type="email"
-          value={form.email}
-          onChange={handleChange}
-          required
-        />
-        <input
-          className="border p-2 w-full mb-2"
-          placeholder="Password"
-          name="password"
-          type="password"
-          value={form.password}
-          onChange={handleChange}
-          required
-        />
-        <button type="submit" className="bg-green-500 text-white p-2 w-full rounded hover:bg-green-600">
-          Login
-        </button>
-        {message && <p className="text-center mt-2 text-sm text-red-500">{message}</p>}
-      </form>
+    <div className="min-h-screen flex justify-center items-center bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-6">
+      <div className="w-full max-w-md">
+        <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100">
+          <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-8 text-center">
+            <h2 className="text-3xl font-extrabold text-white mb-2">Welcome Back</h2>
+            <p className="text-blue-100">Sign in to your account</p>
+          </div>
+          <form onSubmit={handleSubmit} className="p-8 space-y-6">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Email</label>
+              <input
+                className="w-full border-2 border-gray-300 p-4 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
+                placeholder="your.email@example.com"
+                name="email"
+                type="email"
+                value={form.email}
+                onChange={handleChange}
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+              <input
+                className="w-full border-2 border-gray-300 p-4 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
+                placeholder="Enter your password"
+                name="password"
+                type="password"
+                value={form.password}
+                onChange={handleChange}
+                required
+              />
+            </div>
+            {message && (
+              <div className="bg-red-50 border-2 border-red-200 text-red-700 p-4 rounded-xl text-sm">
+                {message}
+              </div>
+            )}
+            <button
+              type="submit"
+              className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white p-4 rounded-xl hover:from-blue-700 hover:to-purple-700 font-bold text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300"
+            >
+              Sign In
+            </button>
+            <div className="text-center">
+              <p className="text-gray-600">
+                Don't have an account?{" "}
+                <button
+                  type="button"
+                  onClick={() => navigate("/register")}
+                  className="text-blue-600 hover:text-blue-700 font-semibold"
+                >
+                  Sign Up
+                </button>
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
   );
 }

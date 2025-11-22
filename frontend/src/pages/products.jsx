@@ -17,7 +17,7 @@ export default function Products() {
     if (selectedCat === "all") {
       setShownProducts(products);
     } else {
-      setShownProducts(products.filter(p => p.category === selectedCat));
+      setShownProducts(products.filter(p => p.category?.name === selectedCat));
     }
   }, [selectedCat, products]);
 
@@ -42,23 +42,36 @@ export default function Products() {
 };
 
   return (
-    <div className="p-6 bg-gray-100 min-h-screen">
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-4xl font-extrabold text-gray-900 mb-2">Our Products</h1>
+          <p className="text-gray-600">Discover our amazing collection of products</p>
+        </div>
 
-      <h1 className="text-2xl font-bold mb-4">Products</h1>
+        {/* Category Filter */}
+        <CategoryFilter 
+          categories={categories} 
+          selected={selectedCat} 
+          setSelected={setSelectedCat} 
+        />
 
-      <CategoryFilter 
-        categories={categories} 
-        selected={selectedCat} 
-        setSelected={setSelectedCat} 
-      />
-
-      {/* Product Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {shownProducts.map(p => (
-          <ProductCard key={p.id} product={p} />
-        ))}
+        {/* Product Grid */}
+        {shownProducts.length === 0 ? (
+          <div className="text-center py-20">
+            <div className="text-6xl mb-4">🔍</div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">No products found</h2>
+            <p className="text-gray-600">Try selecting a different category</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {shownProducts.map(p => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        )}
       </div>
-
     </div>
   );
 }

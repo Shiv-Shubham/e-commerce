@@ -33,8 +33,8 @@ export const getUserCart = async (req, res) => {
 export const removeItem = async (req, res) => {
   try {
     const userId = req.user.id;
-    const { productId } = req.params;
-    await cartService.removeFromCart(userId, Number(productId));
+    const { id } = req.params; // Use validated id from params
+    await cartService.removeFromCart(userId, Number(id));
     res.status(204).send();
   } catch (error) {
     res.status(400).json({ error: error.message });
