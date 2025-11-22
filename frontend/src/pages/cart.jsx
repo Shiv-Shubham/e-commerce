@@ -67,7 +67,7 @@ export default function Cart() {
                   <div className="text-right">
                     <p className="font-bold">₹{item.price * item.quantity}</p>
                     <button
-                      onClick={() => removeItem(item.id)}
+                      onClick={() => removeItem(item.productId)}
                       className="text-red-600 hover:text-red-800 text-sm mt-2"
                     >
                       Remove

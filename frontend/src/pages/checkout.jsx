@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCartStore } from "../store/cartStore";
-import { orderApi } from "../api/orderApi";
+import { paymentApi } from "../api/paymentApi";
 
 export default function Checkout() {
   const navigate = useNavigate();
-  const { items, clearCart } = useCartStore();
+  const { items, fetchCart } = useCartStore();
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -17,6 +17,10 @@ export default function Checkout() {
   });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    fetchCart();
+  }, [fetchCart]);
 
   useEffect(() => {
     if (items.length === 0) {
@@ -39,13 +43,13 @@ export default function Checkout() {
     setMessage("");
 
     try {
-      const res = await orderApi.createOrder();
-      if (res.data.success) {
-        clearCart();
-        navigate(`/success?orderId=${res.data.orderId}`);
+      const res = await paymentApi.createCheckoutSession();
+      if (res.data.url) {
+        // Redirect to Stripe checkout
+        window.location.href = res.data.url;
       }
     } catch (error) {
-      setMessage(error.response?.data?.error || "Checkout failed");
+      setMessage(error.response?.data?.message || "Checkout failed");
       setLoading(false);
     }
   };

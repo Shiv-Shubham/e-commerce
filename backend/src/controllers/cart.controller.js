@@ -15,7 +15,16 @@ export const getUserCart = async (req, res) => {
   try {
     const userId = req.user.id;
     const items = await cartService.getCart(userId);
-    res.json(items);
+    // Transform cart items to match frontend expectations
+    const transformedItems = items.map(item => ({
+      id: item.id,
+      productId: item.productId,
+      quantity: item.quantity,
+      name: item.product.name,
+      price: item.product.price,
+      product: item.product, // Keep full product for reference if needed
+    }));
+    res.json(transformedItems);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

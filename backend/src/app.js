@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import Stripe from "stripe";
 import {ENV} from "./config/env.js";
+import prisma from "./config/db.js";
 import authRoutes from './routes/routes.js';
 import dbRoutes from "./routes/db.routes.js";
 import categoryRoutes from './routes/category.routes.js';
@@ -11,7 +12,7 @@ import orderRoutes from "./routes/order.routes.js";
 import paymentRoutes from "./routes/payment.routes.js";
 const app = express();
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-app.post("/webhook", express.raw({ type: "application/json" }), (req, res) => {
+app.post("/webhook", express.raw({ type: "application/json" }), async (req, res) => {
   const sig = req.headers["stripe-signature"];
 
   let event;
@@ -31,12 +32,38 @@ app.post("/webhook", express.raw({ type: "application/json" }), (req, res) => {
     const session = event.data.object;
     const orderId = session.metadata.orderId;
 
-    prisma.order.update({
-      where: { id: Number(orderId) },
-      data: { status: "PAID" },
-    })
-      .then(() => console.log("Order updated to PAID"))
-      .catch((err) => console.log(err));
+    try {
+      // Get order with items
+      const order = await prisma.order.findUnique({
+        where: { id: Number(orderId) },
+        include: { items: { include: { product: true } } },
+      });
+
+      if (order) {
+        // Update order payment status
+        await prisma.order.update({
+          where: { id: Number(orderId) },
+          data: { paymentStatus: "PAID" },
+        });
+
+        // Update stock for each item
+        for (const item of order.items) {
+          await prisma.product.update({
+            where: { id: item.productId },
+            data: { stock: item.product.stock - item.quantity },
+          });
+        }
+
+        // Clear user's cart
+        await prisma.cartItem.deleteMany({
+          where: { userId: order.userId },
+        });
+
+        console.log("Order updated to PAID, stock updated, cart cleared");
+      }
+    } catch (err) {
+      console.error("Error processing payment webhook:", err);
+    }
   }
 
   res.json({ received: true });

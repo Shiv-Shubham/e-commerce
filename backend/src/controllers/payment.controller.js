@@ -5,20 +5,32 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export const createCheckoutSession = async (req, res) => {
   try {
-    const { cartItems, userId } = req.body;
+    const userId = req.user.id;
+
+    // Fetch cart items from database
+    const cartItems = await prisma.cartItem.findMany({
+      where: { userId },
+      include: { product: true },
+    });
 
     if (!cartItems || cartItems.length === 0) {
       return res.status(400).json({ message: "Cart is empty" });
     }
 
-    // Line items transformation    
+    // Calculate total amount
+    const totalAmount = cartItems.reduce(
+      (sum, item) => sum + item.product.price * item.quantity,
+      0
+    );
+
+    // Line items transformation for Stripe
     const lineItems = cartItems.map((item) => ({
       price_data: {
         currency: "inr",
         product_data: {
-          name: item.name,
+          name: item.product.name,
         },
-        unit_amount: item.price * 100,
+        unit_amount: Math.round(item.product.price * 100), // Convert to cents
       },
       quantity: item.quantity,
     }));
@@ -27,11 +39,15 @@ export const createCheckoutSession = async (req, res) => {
     const order = await prisma.order.create({
       data: {
         userId,
-        totalAmount: cartItems.reduce(
-          (sum, item) => sum + item.price * item.quantity,
-          0
-        ),
+        totalAmount,
         paymentStatus: "PENDING",
+        items: {
+          create: cartItems.map((item) => ({
+            productId: item.productId,
+            quantity: item.quantity,
+            price: item.product.price,
+          })),
+        },
       },
     });
 
@@ -39,8 +55,8 @@ export const createCheckoutSession = async (req, res) => {
       payment_method_types: ["card"],
       line_items: lineItems,
       mode: "payment",
-      success_url: "http://localhost:3000/success?orderId=" + order.id,
-      cancel_url: "http://localhost:3000/cancel",
+      success_url: "http://localhost:5173/success?orderId=" + order.id,
+      cancel_url: "http://localhost:5173/cancel",
       metadata: {
         orderId: order.id.toString(),
       },

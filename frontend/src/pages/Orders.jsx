@@ -77,22 +77,20 @@ export default function Orders() {
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">Total</p>
-                    <p className="font-bold text-lg">₹{order.totalPrice}</p>
+                    <p className="font-bold text-lg">₹{order.totalAmount}</p>
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">Status</p>
                     <p
                       className={`font-bold px-3 py-1 rounded text-white text-sm w-fit ${
-                        order.status === "completed"
+                        order.paymentStatus === "PAID"
                           ? "bg-green-600"
-                          : order.status === "pending"
+                          : order.paymentStatus === "PENDING"
                           ? "bg-yellow-600"
-                          : order.status === "shipped"
-                          ? "bg-blue-600"
                           : "bg-gray-600"
                       }`}
                     >
-                      {order.status?.toUpperCase() || "PENDING"}
+                      {order.paymentStatus?.toUpperCase() || "PENDING"}
                     </p>
                   </div>
                 </div>
@@ -106,7 +104,7 @@ export default function Orders() {
                         key={idx}
                         className="flex justify-between text-sm bg-gray-50 p-2 rounded"
                       >
-                        <span>{item.name}</span>
+                        <span>{item.product?.name || "Product"}</span>
                         <span>
                           Qty: {item.quantity} × ₹{item.price}
                         </span>
@@ -115,30 +113,9 @@ export default function Orders() {
                   </div>
                 </div>
 
-                {/* Shipping Address */}
-                {order.shippingAddress && (
-                  <div className="bg-gray-50 p-4 rounded">
-                    <p className="font-semibold mb-2">Shipping Address:</p>
-                    <p className="text-sm text-gray-700">
-                      {order.shippingAddress.firstName}{" "}
-                      {order.shippingAddress.lastName}
-                    </p>
-                    <p className="text-sm text-gray-700">
-                      {order.shippingAddress.address}
-                    </p>
-                    <p className="text-sm text-gray-700">
-                      {order.shippingAddress.city}, {order.shippingAddress.state}{" "}
-                      {order.shippingAddress.zipCode}
-                    </p>
-                  </div>
-                )}
-
-                <button
-                  onClick={() => navigate(`/orders/${order.id}`)}
-                  className="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-                >
-                  View Details
-                </button>
+                <div className="mt-4 text-sm text-gray-600">
+                  <p>Order placed on {new Date(order.createdAt).toLocaleString()}</p>
+                </div>
               </div>
             ))}
           </div>
