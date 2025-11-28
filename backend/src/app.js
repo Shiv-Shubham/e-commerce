@@ -78,7 +78,7 @@ app.post("/webhook", express.raw({ type: "application/json" }), async (req, res)
 app.use(express.json({ limit: "10mb" })); // Limit JSON payload size
 
 app.use(cors({
-  origin:  process.env.FRONTEND_URL|| "http://localhost:5173", // allow your frontend dev server
+  origin:  ["e-commerce-gamma-red-1fmxyqa0a0.vercel.app","http://localhost:5173"], // allow your frontend dev server
   credentials: true,               // allow cookies/auth headers
 }));
 
