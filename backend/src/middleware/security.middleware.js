@@ -29,7 +29,7 @@ export const createRateLimiter = (windowMs, max, message) => {
 // Different rate limiters for different endpoints
 export const authRateLimiter = createRateLimiter(
   15 * 60 * 1000, // 15 minutes
-  100, // 5 requests
+  100, // 100 requests
   "Too many authentication attempts, please try again later"
 );
 

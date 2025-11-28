@@ -2,9 +2,11 @@
   "name": "backend",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "src/server.js",
   "type": "module",
   "scripts": {
+    "build": "prisma generate",
+    "postinstall": "prisma migrate deploy",
     "dev": "nodemon src/server.js",
     "start": "node src/server.js"
   },
