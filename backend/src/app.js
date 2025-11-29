@@ -16,7 +16,7 @@ import { securityHeaders, apiRateLimiter, authRateLimiter } from "./middleware/s
 const app = express();
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 app.use(cors({
-  origin:  ["https://e-commerce-gamma-red-1fmxyqa0a0.vercel.app","http://localhost:5173"], // allow your frontend dev server
+  origin:  ["https://eamaze.vercel.app","http://localhost:5173"], // allow your frontend dev server
   credentials: true,               // allow cookies/auth headers
 }));
 app.options("*", cors());
