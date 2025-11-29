@@ -19,7 +19,7 @@ app.use(cors({
   origin:  ["https://eamaze.vercel.app","http://localhost:5173"], // allow your frontend dev server
   credentials: true,               // allow cookies/auth headers
 }));
-app.options("*", cors());
+
 
 // Security middleware
 app.use(securityHeaders);
