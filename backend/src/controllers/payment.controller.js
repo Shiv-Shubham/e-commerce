@@ -55,8 +55,8 @@ export const createCheckoutSession = async (req, res) => {
       payment_method_types: ["card"],
       line_items: lineItems,
       mode: "payment",
-      success_url: "http://localhost:5173/success?orderId=" + order.id,
-      cancel_url: "http://localhost:5173/cancel",
+        success_url: process.env.FRONTEND_URL + "/success?orderId=" + order.id,
+        cancel_url: process.env.FRONTEND_URL + "/cancel",
       metadata: {
         orderId: order.id.toString(),
       },
