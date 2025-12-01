@@ -174,6 +174,7 @@ export const update = async (req, res) => {
         ...updateData,
         ...(imagesData.length > 0 && {
           ProductImage: {
+            deleteMany: {},
             create: imagesData,
           },
         }),
